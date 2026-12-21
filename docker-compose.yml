@@ -19,6 +19,9 @@ services:
     user: "1001:1001"
     command: ["daemon", "--http", "0.0.0.0:8080", "--receive-mode", "on-connection"]
     restart: unless-stopped
+    # Host-loopback only: lets the server admin run registration/linking JSON-RPC over SSH.
+    ports:
+      - "127.0.0.1:18080:8080"
     volumes:
       - /home/jslim/hermes/signal:/var/lib/signal-cli
     environment:
