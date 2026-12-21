@@ -1,0 +1,25 @@
+# Hermes Agent dev box on Coolify: always-on gateway (Telegram + Signal), memory in Honcho.
+# Data lives in bind mounts on the host so it can be backed up and edited without docker access.
+services:
+  hermes:
+    build: .
+    command: ["gateway", "run"]
+    restart: unless-stopped
+    volumes:
+      - /home/jslim/hermes/data:/opt/data
+    environment:
+      - HERMES_UID=1001
+      - HERMES_GID=1001
+      - TZ=Europe/Prague
+    depends_on:
+      - signal
+
+  signal:
+    image: ghcr.io/asamk/signal-cli:latest
+    user: "1001:1001"
+    command: ["daemon", "--http", "0.0.0.0:8080", "--receive-mode", "on-connection"]
+    restart: unless-stopped
+    volumes:
+      - /home/jslim/hermes/signal:/var/lib/signal-cli
+    environment:
+      - TZ=Europe/Prague
