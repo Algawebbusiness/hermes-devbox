@@ -32,7 +32,7 @@ services:
     environment:
       - TZ=Europe/Prague
 
-  # Joins the tailnet as "hermes" and serves the dashboard at https://hermes.<tailnet>.ts.net
+  # Joins the tailnet as "hermes" and serves the Webapp (Hermes Desktop remote) at https://hermes.<tailnet>.ts.net
   tailscale:
     build: ./tailscale
     restart: unless-stopped
