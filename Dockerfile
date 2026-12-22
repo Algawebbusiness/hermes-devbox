@@ -20,3 +20,6 @@ RUN set -eux; \
     # uv
     wget -qO- https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh; \
     rm -rf /var/lib/apt/lists/*
+
+# Python deps of the Honcho memory plugin (the image blocks runtime installs into /opt/hermes).
+RUN uv pip install --no-cache --python /opt/hermes/.venv/bin/python 'honcho-ai>=2.5.0,<3'
