@@ -57,11 +57,13 @@ services:
   graphiti:
     image: zepai/knowledge-graph-mcp:1.1.5-graphiti-0.32.1
     restart: unless-stopped
+    # The image starts FalkorDB on 0.0.0.0 without a password (FALKORDB_PASSWORD only reaches
+    # the client). Bind it to loopback: the MCP server runs in the same container.
+    entrypoint: ["/bin/bash", "-c", "sed -i 's/--bind 0.0.0.0/--bind 127.0.0.1/' /start-services.sh && exec /start-services.sh"]
     environment:
       - OPENAI_API_KEY=${GRAPHITI_OPENAI_API_KEY}
       - MODEL_NAME=gpt-5.4-mini
       - EMBEDDER_MODEL=text-embedding-3-small
-      - FALKORDB_PASSWORD=${GRAPHITI_FALKORDB_PASSWORD}
       - FALKORDB_URI=redis://localhost:6379
       - FALKORDB_DATABASE=default_db
       - GRAPHITI_GROUP_ID=jiri
