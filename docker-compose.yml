@@ -35,7 +35,6 @@ services:
   # Joins the tailnet as "hermes" and serves the dashboard at https://hermes.<tailnet>.ts.net
   tailscale:
     build: ./tailscale
-    hostname: hermes
     restart: unless-stopped
     environment:
       - TS_AUTHKEY=${TS_AUTHKEY}
