@@ -1,4 +1,5 @@
-# Hermes Agent dev box on Coolify: always-on gateway (Telegram + Signal), memory in Honcho.
+# Hermes Agent dev box on Coolify: always-on gateway (Telegram + Signal), memory in Honcho,
+# fact/relationship memory in Graphiti (MCP, internal only).
 # Data lives in bind mounts on the host so it can be backed up and edited without docker access.
 services:
   hermes:
@@ -18,6 +19,7 @@ services:
       - "127.0.0.1:19119:9119"
     depends_on:
       - signal
+      - graphiti
 
   signal:
     image: ghcr.io/asamk/signal-cli:latest
@@ -47,3 +49,25 @@ services:
       - /home/jslim/hermes/tailscale:/var/lib/tailscale
     depends_on:
       - hermes
+
+  # Graphiti temporal knowledge graph (people, relationships, commitments) as an MCP server.
+  # Combined image = FalkorDB + MCP server. No published ports: only hermes reaches it at
+  # http://graphiti:8000/mcp/. LLM + embeddings on OpenAI (Mistral 5 Flash returns reasoning
+  # as content chunks, which the generic OpenAI client in Graphiti cannot parse).
+  graphiti:
+    image: zepai/knowledge-graph-mcp:1.1.5-graphiti-0.32.1
+    restart: unless-stopped
+    environment:
+      - OPENAI_API_KEY=${GRAPHITI_OPENAI_API_KEY}
+      - MODEL_NAME=gpt-5.4-mini
+      - EMBEDDER_MODEL=text-embedding-3-small
+      - FALKORDB_PASSWORD=${GRAPHITI_FALKORDB_PASSWORD}
+      - FALKORDB_URI=redis://localhost:6379
+      - FALKORDB_DATABASE=default_db
+      - GRAPHITI_GROUP_ID=jiri
+      - SEMAPHORE_LIMIT=3
+      - BROWSER=0
+      - CONFIG_PATH=/app/mcp/config/config.yaml
+      - TZ=Europe/Prague
+    volumes:
+      - /home/jslim/hermes/graphiti:/var/lib/falkordb/data
