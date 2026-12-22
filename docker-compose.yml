@@ -31,3 +31,20 @@ services:
       - /home/jslim/hermes/signal:/var/lib/signal-cli
     environment:
       - TZ=Europe/Prague
+
+  # Joins the tailnet as "hermes" and serves the dashboard at https://hermes.<tailnet>.ts.net
+  tailscale:
+    build: ./tailscale
+    hostname: hermes
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_HOSTNAME=hermes
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_SERVE_CONFIG=/config/serve.json
+      - TS_AUTH_ONCE=true
+    volumes:
+      - /home/jslim/hermes/tailscale:/var/lib/tailscale
+    depends_on:
+      - hermes
