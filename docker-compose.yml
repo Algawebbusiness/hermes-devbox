@@ -59,7 +59,8 @@ services:
     restart: unless-stopped
     # The image starts FalkorDB on 0.0.0.0 without a password (FALKORDB_PASSWORD only reaches
     # the client). Bind it to loopback: the MCP server runs in the same container.
-    entrypoint: ["/bin/bash", "-c", "sed -i 's/--bind 0.0.0.0/--bind 127.0.0.1/' /start-services.sh && exec /start-services.sh"]
+    # Redis is daemonized and gets killed on stop, so AOF (fsync every second) keeps writes.
+    entrypoint: ["/bin/bash", "-c", "sed -i 's/--bind 0.0.0.0/--bind 127.0.0.1 --appendonly yes --appendfsync everysec/' /start-services.sh && exec /start-services.sh"]
     environment:
       - OPENAI_API_KEY=${GRAPHITI_OPENAI_API_KEY}
       - MODEL_NAME=gpt-5.4-mini
