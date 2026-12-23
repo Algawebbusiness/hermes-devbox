@@ -1,5 +1,7 @@
 # Hermes Agent dev box: official image + developer tools.
-FROM nousresearch/hermes-agent:stable
+# -desktop variant = same release plus TigerVNC, Xfce and Chromium for Agent Screen
+# (the agent's own desktop, viewable/takeover from Hermes Desktop). Nothing starts at boot.
+FROM nousresearch/hermes-agent:stable-desktop
 
 USER root
 ARG GLAB_VERSION=1.140.0
